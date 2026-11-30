@@ -3,21 +3,33 @@ package substates.substates.PauseSubState;
 
 import flixel.addons.transition.FlxTransitionableState;
 import openfl.display.BitmapData;
-function onUpdatePost(e) {
+
+var difsM = false;
+var doble = false;
+function onUpdate(e) {
     if (controls.ACCEPT){
         //steps +=1;
         //close();
-        if (PlayState.changedDifficulty||menuItems[curSelected] == "Restart Song"){
+        if (((difsM&&menuItems[curSelected] != "BACK")||menuItems[curSelected] == "Restart Song")&&!doble){
             trace("jii");
             PlayState.prevCamFollow = game.camFollow;
-            //setGlobalVar("prewZoom",FlxG.camera.zoom)
+            //var obj = new FlxObject();
+            game.camFollow.setPosition(game.camGame.viewX+game.camGame.viewWidth/2,game.camGame.viewY+game.camGame.viewHeight/2);
+            //trace(obj);
+            //PlayState.prevCamFollow = obj;
+            setGlobalVar("prewZoom",FlxG.camera.zoom);
             takeScreenHUD();
-            //super.camera.visible = false;
+            super.camera.visible = false;
             FlxTransitionableState.skipNextTransIn = true;
             FlxTransitionableState.skipNextTransOut = false;
         }
+        doble = true;
 
-    }
+    }else
+        doble = false;
+}
+function onUpdatePost(e) {
+    difsM = difficultyChoices==menuItems;
 }
 function takeScreenHUD() {
     var bit = new BitmapData(FlxG.width, FlxG.height, true, 0x00FFFFFF);
@@ -32,5 +44,5 @@ function takeScreenHUD() {
     previousLoadingScreen.updateHitbox();
     previousLoadingScreen.camera = game.camOther;
     game.add(previousLoadingScreen);
-    takes=true;
+    //takes=true;
 }

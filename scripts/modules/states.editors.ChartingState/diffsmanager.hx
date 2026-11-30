@@ -73,6 +73,8 @@ setVar("GEvents",GEvents);
         getVar("reloadNotesPreview")();
     },90,20));
     setVarH("menuY",getVarH("menuY")+30);
+        
+    if (events.length==0) {loadEv(true);}
     //trace(["a","b"].concat(['b','c']));
 }
 var cliced = false;
@@ -370,20 +372,20 @@ function prepareReloadW(?force)
 	}
 
     
-function loadEv() {
+function loadEv(?ishiden) {
 try{
     var filePath:String = Paths.getPath("data"+"/"+Paths.formatToSongPath(songNameInputText.text)+"/"+"events.json");
     var eventsFile:SwagSong = Song.parseJSON(NativeFileSystem.getContent(filePath), filePath.substr(filePath.lastIndexOf("/")));
     if(eventsFile == null || Reflect.hasField(eventsFile, 'scrollSpeed') || eventsFile.events == null)
     {
-        addOutText('Error: File loaded is not a Psych Engine chart/events file.', true);
+        if (!ishiden) addOutText('Error: File loaded is not a Psych Engine chart/events file.', true);
         return;
     }
 
     var loadedEvents:Array<Dynamic> = eventsFile.events;
     if(loadedEvents.length < 1)
     {
-        addOutText('Events file loaded is empty.', true);
+        if (!ishiden) addOutText('Events file loaded is empty.', true);
         return;
     }
     //for (event in events)
@@ -403,6 +405,18 @@ try{
     //softReloadNotes();
     //state.close();
     //addOutText('Events replaced successfully!');
+    function addEv() {
+        for (event in loadedEvents)
+            events.push(createEvent(event));
+        //GEvents.set("this",loadedEvents.copy());
+//
+        softReloadNotes();
+        //state.close();
+        addOutText('Events added successfully!');
+    }
+    if (events.length==0){
+        addEv();
+    }else
     openSubState(new BasePrompt(420,160,'Events Found! Choose an action.',
         (state:BasePrompt)->
         {
@@ -439,13 +453,8 @@ try{
             
             var btn:PsychUIButton = new PsychUIButton(0, btnY, 'Add', function()
             {
-                for (event in loadedEvents)
-                    events.push(createEvent(event));
-                //GEvents.set("this",loadedEvents.copy());
-//
-                softReloadNotes();
+                addEv();
                 state.close();
-                addOutText('Events added successfully!');
             });
             btn.screenCenter(0x01);
             btn.cameras = state.cameras;
@@ -459,7 +468,7 @@ try{
         }
     ));
 }catch(e:Dynamic){
-    addOutText(e,true);
+    if (!ishiden) addOutText(e,true);
 }
 }
 function onSubstateDestroy(ss) {

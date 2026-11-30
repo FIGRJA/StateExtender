@@ -5,7 +5,7 @@ import states.PlayState;
 //if (this.get("unSafeCharts")==null) var unSafeCharts;
 function onCreatePost() {
 
-    debugPrint(PlayState.chartingMode);
+    //debugPrint(PlayState.chartingMode);
     //debugPrint(unSafeCharts == null);
 
     if (!PlayState.chartingMode){

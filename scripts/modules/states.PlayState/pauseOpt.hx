@@ -15,11 +15,12 @@ function onCreate() {
 function onCreatePost() {
     if(this.get("prewZoom")!=null){
         //var z = super.defaultCamZoom;
-        //super.camZooming = true;
-        super.defaultCamZoom = prewZoom;
+        super.camZooming = true;
+        //super.defaultCamZoom = prewZoom;
         camGame.zoom = prewZoom;
         prewZoom = null;
         setGlobalVar("prewZoom",null);
+		//FlxG.camera.snapToTarget();
     }
 }
 var data = {};

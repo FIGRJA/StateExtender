@@ -7,13 +7,13 @@ function onSubstateCreate() {
 var takes = false;
 function onUpdatePost(e) {
     if (controls.ACCEPT){
-        if (steps==0&&difficultyChoices==menuItems){
+        if (!steps && difficultyChoices==menuItems){
             trace("jii");
             //curSelected = difficultyChoices.indexOf(Difficulty.getString());
             changeSelection(Difficulty.list.indexOf(Difficulty.getString()),true);
             //FlxG.state.closeSubState();
         }
-        steps +=1;
+        steps = difficultyChoices==menuItems;
         
         //close();
 

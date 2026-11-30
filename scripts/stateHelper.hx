@@ -18,9 +18,13 @@ import states.LoadingState;
 //import backend.ui.PsychUIButton;
 //import backend.ui.PsychUICheckBox;
 //import backend.ui.PsychUINumericStepper;
+import Sys;
 
 //import mikolka.funkin.custom.NativeFileSystem as NativeFileSystem;
 //import backend.CacheSystem;
+function coreLog(als) {
+	Sys.println("[modedCore]: "+als.join(""));
+}
 var fakeLib = false;
 var _NativeFileSystem = Type.resolveClass("mikolka.funkin.custom.NativeFileSystem");
 if (_NativeFileSystem==null){
@@ -190,6 +194,7 @@ function onCreatePost() {
 }
 
 function startInjectSignals() {
+    this.set("trace",Reflect.makeVarArgs(coreLog));
     FlxG.signals.preUpdate.add(signalOnUpdate);
     FlxG.signals.postUpdate.add(signalOnUpdatePost);
     FlxG.signals.preDraw.add(signalOnDraw);

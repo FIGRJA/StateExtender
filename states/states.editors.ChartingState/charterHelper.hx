@@ -111,6 +111,7 @@ var hitsoundMetronomeStepper:PsychUINumericStepper ;
 var PlWave:PsychUICheckBox;
 var OppWave:PsychUICheckBox;
 var SimpleWave:PsychUICheckBox;
+var subEditor = false;
 
 var healthColorsArray:Array = [0xFF00FF00,0xFFFFFF00];
 var wavesTyped = ["null"=>null];
@@ -452,7 +453,7 @@ function dance(note,newN:Bool) {
         "localnoteData":localnoteData,
         "inSustain":!newN,
         "canDance":canDance,
-        "canHitSounds":true
+        "canHitSounds":!subEditor
     };
     callHX("onDance",[CustomData]);
     if ((newN?HitData[1]:hitsoundSign.value)>0&&CustomData.canHitSounds){
@@ -714,7 +715,6 @@ function onCreatePost() {
         addOutText("fake Lib's added",true,true);trace("work!!");
     //onUpdatePost(0);
 }
-
 function onUpdatePost(_e) {
 //var state =  FlxG.state;
 try{
@@ -729,7 +729,7 @@ try{
     //}
     var sectionChange = false;
     var sectionVec = 0;
-    var subEditor = Type.getClassName(Type.getClass(subState))=="states.editors.content.EditorPlayState";
+    subEditor = Type.getClassName(Type.getClass(subState))=="states.editors.content.EditorPlayState";
     if (subEditor?(subState.curSec!=section):(curSec!=section)){
         if (section!=-1&&curSec==0)//временно
         {
@@ -1057,9 +1057,11 @@ function updateCustomWaveform(sameWave,_curSec,?_lenSec,?sound,?color) {
 			var rmin:Float = FlxMath.bound(((index < wavData[1][0].length && index >= 0) ? wavData[1][0][index] : 0) * (gSize / 1.12), -hSize, hSize) / 2;
 			var rmax:Float = FlxMath.bound(((index < wavData[1][1].length && index >= 0) ? wavData[1][1][index] : 0) * (gSize / 1.12), -hSize, hSize) / 2;
 
-            if (!(ClientPrefs.data.lowQuality||SimpleWave.checked))
-			    sameWave.pixels.fillRect(new Rectangle((hSize - (lmin + rmin)) , index, ((lmin + rmin) + (lmax + rmax)), 1), someColor);
 			sameWave.pixels.fillRect(new Rectangle((hSize - (lmin + rmin)) +size, index, ((lmin + rmin) + (lmax + rmax)) -size*2, 1), color);
+            if (!(ClientPrefs.data.lowQuality||SimpleWave.checked)){
+			    sameWave.pixels.fillRect(new Rectangle((hSize - (lmin + rmin)) , index, 1, 1), someColor);
+			    sameWave.pixels.fillRect(new Rectangle((hSize - (lmin + rmin))+((lmin + rmin) + (lmax + rmax)) -size*2 , index, 1, 1), someColor);
+            }
 		}
         return sameWave;
 	}catch(e:Dynamic){addOutText(e,true);}
