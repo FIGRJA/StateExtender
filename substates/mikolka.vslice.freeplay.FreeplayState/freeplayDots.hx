@@ -1,5 +1,7 @@
 //package states.mikolka.vslice.ui.MainMenuState;
-//import mikolka.vslice.freeplay.FreeplayDJ;
+import mikolka.vslice.freeplay.FreeplayState;
+import flixel.math.FlxBasePoint as FlxPoint;
+import psychlua.ModchartSprite;
 //import mikolka.compatibility.ModsHelper;
 //import openfl.filters.ShaderFilter;
 //import shaders.BlueFade;
@@ -18,35 +20,98 @@ var timerCon;var black ;
 //	var fadeShaderFilter:ShaderFilter = new ShaderFilter(fadeShader);
 //	ModsHelper.setFiltersOnCam(rankCamera, [fadeShaderFilter]);
 //}
-
-function onUpdatePost(e) {
-    //if (subState==null){destroy();return;}
-    //if (Type.getClassName(Type.getClass(subState))!="mikolka.vslice.freeplay.FreeplayState")return;
-    if (diffIdsTotal.length != dots.length){
-        destroy();
+function cheekExit(dot) {
+    //for (i in super.exitMovers.keys()) if (i == dots) return;
+    super.exitMovers.set([dot],{
+        x: dot.x-300,
+        speed: 0.42
+    });
+    //trace("replayced exit");
+        //trace("cheekExit: dots=" + dots.length + " firstAlive=" + (dots[0]?.alive) + " sameRef=" + (exitMovers.get(dots) != null));
+}
+function cheekExitChar(dot) {
+    //for (i in super.exitMoversCharSel.keys()) if (i == dots) return;
+    
+    super.exitMoversCharSel.set([dot],{
+        y: dot.y-270,
+        speed: 0.8,
+        wait: 0.1
+    });
+    //trace("replayced Char");
+}
+function onSubstateCreate() {
+    createDots();
+}
+function createDots() {
+    destroy();
+    //var _flxPoint = Type.getClass(grpDifficulties.velocity);
         var maxDotsPerRowC = Math.floor(diffIdsTotal.length/(Math.floor(diffIdsTotal.length/maxDotsPerRow)+1));
-        trace(maxDotsPerRowC);
+        //trace(Type.getClassName(Type.getClass(grpDifficulties.velocity)));
+        //trace(new _flxPoint(1,42));
         for (d in diffIdsTotal){
-            var dot = new FlxSprite();
+            var dot = new ModchartSprite();
+            //dot.reset();
             dot.loadGraphic(Paths.image('freeplay/seperator'));
             dot.x = DEFAULT_DOTS_GROUP_POS[0] + groupOffset * (dots.length%maxDotsPerRowC);
             dot.x -= groupOffset * (Math.min(diffIdsTotal.length,maxDotsPerRowC)); 
             dot.y = DEFAULT_DOTS_GROUP_POS[1] + groupOffset * Math.floor(dots.length/maxDotsPerRowC);
+            //dot.velocity = new _flxPoint();
+            //dot.velocity = new FlxPoint(0,0);
             dot.camera = funnyCam;
-            dot.scrollFactor.set(3,1);
+            //dot.scrollFactor.set(3,1);
             //trace(dot.x+" "+dot.y);
             super.add(dot);
             dots.push(dot);
+            //trace(dot);
+            cheekExit(dot);
+            cheekExitChar(dot);
         }
         //trace();
         created = true;
+        //trace("map id in cheekExit: " + exitMovers);
+        //trace("map id in BACK:      " + FreeplayState.instance.exitMovers);
+        //trace("same? " + (exitMovers == FreeplayState.instance.exitMovers));
+}
+function onUpdatePost(e) {
+    //if (subState==null){destroy();return;}
+    //if (Type.getClassName(Type.getClass(subState))!="mikolka.vslice.freeplay.FreeplayState")return;
+    if (diffIdsTotal.length != dots.length&&created){
+        createDots();
     }
+    //if (busy){
+    //}
+    //trace(dots.length, dots[0]?.alive);
     if (lastcursong != curSelected||lastcurdiff !=currentDifficulty){
         lastcursong = curSelected;
         var chee = lastcursong!=0?(d)->{return super.curCapsule.songData.songDifficulties.contains(d);}:(_)->{return true;};
         for (d in diffIdsTotal){
             dots[diffIdsTotal.indexOf(d)].alpha = chee(d)?1:0.4;
             dots[diffIdsTotal.indexOf(d)].color = currentDifficulty==d?0xFFFFFFFF:0xFF666666;
+        }
+        if (super.controls.FAVORITE){
+        for (grpSpr in exitMovers.keys())
+			{
+				var moveData = exitMovers.get(grpSpr);
+				if (moveData == null)
+					continue;
+////
+				for (spr in grpSpr)
+				{
+					if (spr == null)
+						continue;
+////
+					var funnyMoveShit:MoveData = moveData;
+////
+					var moveDataX = funnyMoveShit.x ?? spr.x;
+					var moveDataY = funnyMoveShit.y ?? spr.y;
+					var moveDataSpeed = funnyMoveShit.speed ?? 0.2;
+					var moveDataWait = funnyMoveShit.wait ?? 0.0;
+////
+					FlxTween.tween(spr, {x: moveDataX, y: moveDataY}, moveDataSpeed, {ease: FlxEase.expoIn});
+////
+					//longestTimer = Math.max(longestTimer, moveDataSpeed + moveDataWait);
+				}
+			}
         }
         
     }
@@ -74,7 +139,7 @@ function destroy() {
     for (d in dots){
         d.destroy();
     }
-    dots = [];
+    //dots = [];
     //black?.destroy();
 }
 function onDestroy() {

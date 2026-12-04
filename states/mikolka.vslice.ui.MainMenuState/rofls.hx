@@ -21,7 +21,8 @@ function onCreatePost() {
     cursor.scrollFactor.set(1,1);
     cursor2.scrollFactor.set(-1,-1);
    add(cursor); 
-   add(cursor2); 
+   add(cursor2);
+   trace(cursor); 
 }
 function onDestroy() {
     trace("hi");

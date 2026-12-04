@@ -128,7 +128,8 @@ if (_NativeFileSystem==null){
             // #if OPENFL_LOOKUP
             if (!isModded)
             {
-                var openfl_content = (openFlAssets.contains(path)) ? Assets.getText(path) : null;
+                //var openfl_content = (openFlAssets.contains(path)) ? Assets.getText(path) : null;
+                var openfl_content = Assets.getText(path);
                 if (openfl_content != null)
                     return openfl_content;
             }
