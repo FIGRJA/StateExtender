@@ -21,26 +21,25 @@ var timerCon;var black ;
 //	ModsHelper.setFiltersOnCam(rankCamera, [fadeShaderFilter]);
 //}
 function cheekExit(dot) {
-    //for (i in super.exitMovers.keys()) if (i == dots) return;
+    for (i in super.exitMovers.keys()) if (i[0] == dot) return;
     super.exitMovers.set([dot],{
         x: dot.x-300,
         speed: 0.42
     });
-    //trace("replayced exit");
+    //trace("replayced exit "+exitMovers);
         //trace("cheekExit: dots=" + dots.length + " firstAlive=" + (dots[0]?.alive) + " sameRef=" + (exitMovers.get(dots) != null));
 }
-function cheekExitChar(dot) {
-    //for (i in super.exitMoversCharSel.keys()) if (i == dots) return;
-    
-    super.exitMoversCharSel.set([dot],{
-        y: dot.y-270,
+function cheekExitChar(dot_) {
+    for (i in super.exitMoversCharSel.keys()) if (i[0] == dot_) return;
+    super.exitMoversCharSel.set([dot_],{
+        y: dot_.y-270,
         speed: 0.8,
         wait: 0.1
     });
     //trace("replayced Char");
 }
 function onSubstateCreate() {
-    createDots();
+    //createDots();
 }
 function createDots() {
     destroy();
@@ -75,8 +74,13 @@ function createDots() {
 function onUpdatePost(e) {
     //if (subState==null){destroy();return;}
     //if (Type.getClassName(Type.getClass(subState))!="mikolka.vslice.freeplay.FreeplayState")return;
-    if (diffIdsTotal.length != dots.length&&created){
+    if (diffIdsTotal.length != dots.length){
         createDots();
+    }else {
+        for (d in dots){
+            cheekExit(d);
+            cheekExitChar(d);
+        }
     }
     //if (busy){
     //}
@@ -88,31 +92,31 @@ function onUpdatePost(e) {
             dots[diffIdsTotal.indexOf(d)].alpha = chee(d)?1:0.4;
             dots[diffIdsTotal.indexOf(d)].color = currentDifficulty==d?0xFFFFFFFF:0xFF666666;
         }
-        if (super.controls.FAVORITE){
-        for (grpSpr in exitMovers.keys())
-			{
-				var moveData = exitMovers.get(grpSpr);
-				if (moveData == null)
-					continue;
-////
-				for (spr in grpSpr)
-				{
-					if (spr == null)
-						continue;
-////
-					var funnyMoveShit:MoveData = moveData;
-////
-					var moveDataX = funnyMoveShit.x ?? spr.x;
-					var moveDataY = funnyMoveShit.y ?? spr.y;
-					var moveDataSpeed = funnyMoveShit.speed ?? 0.2;
-					var moveDataWait = funnyMoveShit.wait ?? 0.0;
-////
-					FlxTween.tween(spr, {x: moveDataX, y: moveDataY}, moveDataSpeed, {ease: FlxEase.expoIn});
-////
-					//longestTimer = Math.max(longestTimer, moveDataSpeed + moveDataWait);
-				}
-			}
-        }
+        //if (super.controls.FAVORITE){
+        //for (grpSpr in exitMovers.keys())
+		//	{
+		//		var moveData = exitMovers.get(grpSpr);
+		//		if (moveData == null)
+		//			continue;
+//////
+		//		for (spr in grpSpr)
+		//		{
+		//			if (spr == null)
+		//				continue;
+//////
+		//			var funnyMoveShit:MoveData = moveData;
+//////
+		//			var moveDataX = funnyMoveShit.x ?? spr.x;
+		//			var moveDataY = funnyMoveShit.y ?? spr.y;
+		//			var moveDataSpeed = funnyMoveShit.speed ?? 0.2;
+		//			var moveDataWait = funnyMoveShit.wait ?? 0.0;
+//////
+		//			FlxTween.tween(spr, {x: moveDataX, y: moveDataY}, moveDataSpeed, {ease: FlxEase.expoIn});
+//////
+		//			//longestTimer = Math.max(longestTimer, moveDataSpeed + moveDataWait);
+		//		}
+		//	}
+        //}
         
     }
     if (dj!=null){

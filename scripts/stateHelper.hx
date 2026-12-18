@@ -387,7 +387,7 @@ function openCustomSubstate(name,?pause,?_state) {// please no use // in progres
         deffollowLerp = FlxG.camera.followLerp;
         FlxG.camera.followLerp = 0;
         _state.persistentUpdate = false;
-        //_state.persistentDraw = false;
+        _state.persistentDraw = true;
     }
     subStates.push({name: name,pause: pause,subState: customSubState,state: _state});
     callHX("onCustomSubstateCreate",[customSubState,name]);
@@ -407,7 +407,7 @@ function closeCustomSubstate(name) {
     if(SS.pause){
         FlxG.camera.followLerp = deffollowLerp;
         SS.state.persistentUpdate = true;
-        //SS.state.persistentDraw = true;
+        SS.state.persistentDraw = false;
     }
     subStates.remove(SS);
     callHX("onCustomSubstateDestroy",[SS.subState,SS.name]);
@@ -430,26 +430,6 @@ function signalOnCreate(_state) {
     trace("created "+(Type.getClassName(Type.getClass(FlxG.state))=="backend.MusicBeatState"?("("+customState+")"):Type.getClassName(Type.getClass(FlxG.state))));
     switchTimer = 5;
 }
-/*
-function signalOnSwitch() {
-    callHX("onSwitch");
-    signalOnDestroy();
-    trace("switched");
-    //trace(FlxG.game._requestedState);
-    if (switchTimer<0){
-        //FlxG.game._requestedState = new MasterEditorMenu();
-        //FlxG.game._skipSplash = true;
-        //FlxG.game.resetGame();//crash loops fix
-        //FlxG.game.switchState();//crash loops fix
-        //FlxG.game.update();//crash loops fix
-        var _Main = findChildAtClass(Lib.current,"Main");
-        _Main.init();
-        trace("try");
-            //switchCustomStateWithLoading("customstate.cameraEditor");
-        switchTimer = 5;
-    }
-    switchTimer -=1;
-}*/
 var inSwitch = false;
 function signalOnSwitch() {
     if (inSwitch) {
@@ -542,18 +522,3 @@ function signalOnDestroy() {
     subStates = [];
     HXmodules = [];
 }
-function findChildAtClass(bob:Sprite,class:String)
-    {
-    var len = bob.numChildren ;
-    for (i in 0...len)
-        {
-        var obj = bob.getChildAt(i);
-        var cll = Type.getClassName(Type.getClass(obj));
-        trace(cll);
-        if (cll == class)
-            {
-            trace("     true");
-            return obj;
-            }
-        }
-    }

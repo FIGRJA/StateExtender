@@ -31,3 +31,4 @@
 
 * add storage(settings)
 * complite ? customSubState
+* debug monitoring like codeName

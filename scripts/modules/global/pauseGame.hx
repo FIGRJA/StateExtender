@@ -14,6 +14,7 @@ import mikolka.vslice.StickerSubState;
 import mikolka.vslice.freeplay.FreeplayState;
 import states.editors.MasterEditorMenu;
 import states.ModsMenuState;
+import mobile.backend.MobileData;
 //import states.editors.ResultPreviewMenu;
 
 import mobile.objects.TouchZone;
@@ -50,7 +51,6 @@ var inst:FlxSound;
 var back:TouchZone;
 
 function onCreatePost() {
-
 }
 var mPos = {x:0,y:0};
 

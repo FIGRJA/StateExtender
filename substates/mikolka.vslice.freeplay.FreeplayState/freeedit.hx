@@ -7,15 +7,31 @@ import backend.StageData;
 import states.LoadingState;
 import states.editors.ChartingState;
 import mikolka.compatibility.ModsHelper;
+//import mikolka.vslice.freeplay.DJBoyfriend.FreeplayDJState;
 var Control = Controls.instance;
 var pressed = false;
 function onUpdate(e) {
     if (Control.justPressed('debug_1')&&!pressed){
-        trace("a");
+        // trace("a");
 
+        // trace("a");
+        super.busy = true;
+        trace(dj.currentState);
+        if (dj != null)
+            //dj.currentState = "Confirm";
+            dj.currentState = Type.createEnum(Type.getEnum(dj.currentState),"Confirm");
+			// dj.confirm();
+        // trace("a");
+        super.backingCard?.confirm();
+        // trace("a");
+        super.curCapsule?.confirm();
+        super.letterSort.inputEnabled = false;
+        // trace("a");
+        //super.curCapsule.onConfirm();
+        // trace("a");
         funnyCam.filtersEnabled = true;
-        fadeShader.fade(1.0, 0, 0.3, {ease: FlxEase.quadIn,onComplete: ()->{LoadingState.loadAndSwitchState(new ChartingState(), true);}});
-        super.curCapsule.confirm();
+        FlxG.sound.play(Paths.sound('snd_ominous'), 0.3);
+        fadeShader.fade(1.0, 0, 0.3, {ease: FlxEase.quadIn,onComplete: ()->{LoadingState.loadAndSwitchState(new ChartingState(), true);},startDelay: 0.7});
         var level = super.curCapsule.songData;
 		PlayState.storyWeek = level.levelId;
 		Mods.currentModDirectory = level.folder;

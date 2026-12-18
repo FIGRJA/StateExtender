@@ -122,9 +122,10 @@ function formatIntToString(val:Int, count:Int) {
 function addAtlas(atlas,frames) {
     if (frames.parent == null)
         throw "Cannot add atlas with null parent";
-
-    if (atlas.parents.indexOf(frames.parent) == -1)
-        atlas.parents.push(frames.parent);
+    trace(Type.getClassName(Type.getClass(atlas)));
+    //atlas.parents ??= [];
+    //if (atlas.parents.indexOf(frames.parent) == -1)
+    //    atlas.parents.push(frames.parent);
     for (frame in frames.frames)
         atlas.pushFrame(frame);
     return atlas;
@@ -138,28 +139,30 @@ function multiAnimate(keys) {
 
 		if (keys.length > 1)
 		{
-			var original = parentFrames;
-			parentFrames = new FlxAnimateFrames();
-			addAtlas(parentFrames,original);
+			//var original = parentFrames;
+			//parentFrames = new FlxAnimateFrames();
+			//addAtlas(parentFrames,original);
+
 			for (i in 1...keys.length)
 			{
-            //lastF = parentFrames.frames.lenght;
-            lastF = 0089;
+            lastF = parentFrames.frames.length;
+            trace(lastF);
+            //lastF = 0089;
             trace("a "+keys[i]);
-				var extraFrames = Paths.loadAnimateAtlas(keys[i]);
-                for (i in extraFrames.frames){
-                    trace(i);
-                    i.name = formatIntToString(Std.int(i.name)+Std.int(lastF),4);
-                    trace(i);
-                }
-                trace(extraFrames);
-				if (extraFrames != null)
-			        addAtlas(parentFrames,extraFrames);
-					//parentFrames.addAtlas(extraFrames,true);
-                trace(parentFrames);
+            var extraFrames = Paths.loadAnimateAtlas(keys[i]);
+            for (i in extraFrames.frames){
+                trace(i);
+                i.name = formatIntToString(Std.int(i.name)+Std.int(lastF),4);
+                trace(i);
+            }
+            trace(extraFrames);
+            if (extraFrames != null)
+                addAtlas(parentFrames,extraFrames);
+                //parentFrames.addAtlas(extraFrames,true);
+            trace(parentFrames);
 			}
 		}
-            trace(parentFrames.parents);
+            trace(parentFrames?.parents);
 		return parentFrames;
     //for (i in arrs){
     //    FlxAnimateFrames.fromSpriteMap(cast myData, img);
