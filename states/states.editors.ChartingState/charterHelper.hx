@@ -337,7 +337,10 @@ function changeCharacter(who,to) {
     char.visible = to != "null";
     if (icons[intC]!=null)
         icons[intC].changeIcon(char.healthIcon);
-    var realN = to.split("/");realN.reverse();
+    var realN = to;
+    try{
+        realN = realN.split("/");realN.reverse();
+    }catch(e:Dynamic){trace(e);realN = [to];}
     tab.tabs[0].text.text = "("+["Pl","Opp","GF"][intC]+") "+realN[0];
     healthColorsArray[intC] = FlxColor.fromRGB(char.healthColorArray[0], char.healthColorArray[1], char.healthColorArray[2]);
     //char.update();

@@ -7,11 +7,12 @@ import flixel.graphics.tile.FlxDrawBaseItem;
 
 var difsM = false;
 var doble = false;
-var a = false;
+var a = 0;
 function onUpdate(e) {
     if (controls.ACCEPT){
         //steps +=1;
         //close();
+        trace(difsM);
         if (((difsM&&menuItems[curSelected] != "BACK")||menuItems[curSelected] == "Restart Song")&&!doble){
             trace("jii");
             PlayState.prevCamFollow = game.camFollow;
@@ -20,22 +21,25 @@ function onUpdate(e) {
             //trace(obj);
             //PlayState.prevCamFollow = obj;
             setGlobalVar("prewZoom",FlxG.camera.zoom);
+            a = 1;
             takeScreenHUD();
             super.camera.visible = false;
             FlxTransitionableState.skipNextTransIn = true;
             FlxTransitionableState.skipNextTransOut = false;
         }
         doble = true;
-        //a = true;
         //takeScreenHUD();
 
-    }else
+    }else{
+        a = 0;
         doble = false;
+    }
 }
 function onUpdatePost(e) {
     difsM = difficultyChoices==menuItems;
 }
 function takeScreenHUD() {
+    //var bit = BitmapData.fromImage(FlxG.stage.window.readPixels());
     var bit = new BitmapData(FlxG.width, FlxG.height, true, 0x00FFFFFF);
     for (i in 0...(FlxG.cameras.list.length-1)){
         var cam = FlxG.cameras.list[i];
@@ -56,11 +60,21 @@ function takeScreenHUD() {
     previousLoadingScreen.updateHitbox();
     previousLoadingScreen.camera = game.camOther;
     game.add(previousLoadingScreen);
+        a = 0;
     //takes=true;
 }
 function onDrawPost() {
-    if (a){
+    if (a>=2){
+        trace(hii);
         takeScreenHUD();
-        a = false;
     }
+    if (a == 1 )a += 1;
+}
+function onDestroy() {
+    if (a>=2){
+        trace("hii");
+        takeScreenHUD();
+        a = 0;
+    }
+    
 }

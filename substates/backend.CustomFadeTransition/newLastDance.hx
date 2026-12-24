@@ -4,9 +4,11 @@ if (this.get("previousLoadingScreen")==null) var previousLoadingScreen;
 function onSubstateCreate(ss) {
     if (previousLoadingScreen!=null&&isTransIn){
 
-        previousLoadingScreen = new FlxSprite(0, 0, previousLoadingScreen);
-        previousLoadingScreen.setGraphicSize(FlxG.width,FlxG.height);
+        previousLoadingScreen = new FlxSprite(FlxG.camera.viewX, FlxG.camera.viewY, previousLoadingScreen);
+        previousLoadingScreen.setGraphicSize(FlxG.width/FlxG.camera.zoom,FlxG.height/FlxG.camera.zoom);
         previousLoadingScreen.updateHitbox();
+        //if (Type.getClassName(Type.getClass(FlxG.state))=="states.PlayState")
+             previousLoadingScreen.camera = FlxG.camera;
         ss.add(previousLoadingScreen);
         super.duration *=1.5;
         FlxTween.tween(previousLoadingScreen,{alpha:0},duration);

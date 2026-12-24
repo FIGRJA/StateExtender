@@ -15,6 +15,7 @@ import mikolka.vslice.freeplay.FreeplayState;
 import states.editors.MasterEditorMenu;
 import states.ModsMenuState;
 import mobile.backend.MobileData;
+import Type;
 //import states.editors.ResultPreviewMenu;
 
 import mobile.objects.TouchZone;
@@ -44,6 +45,7 @@ var Control = Controls.instance;
 //var CurChar = VsliceOptions.LAST_MOD.char_name;//from lua calls;EventLoader:32 getFreeplayCharacter ))
 var backed:FlxBackdrop;
 var backTimer:FlxText;
+var stateName:FlxText;
 var timer:Float;
 var border = Type.createEnum(FlxTextBorderStyle,"OUTLINE"); 
 var freeAction:Array = [];
@@ -120,6 +122,17 @@ function onCustomSubstateCreate(customSubstate,name) {
 	backed.animation.play('pog', true);
 	backed.camera = pauseBG;
 	customSubstate.add(backed);
+
+	stateName = new FlxText(0, 0, 500, (Type.getClassName(Type.getClass(FlxG.state))=="backend.MusicBeatState"?("("+StateHelper.customState+")"):Type.getClassName(Type.getClass(FlxG.state))), 30, true);
+	stateName.font = Paths.font("fnt_main.ttf");
+	stateName.cameras = [pauseBG];
+	stateName.angle = 10;
+	// action.screenCenter(0x11);//XY
+	stateName.x = 230;
+	stateName.y = 110;
+	stateName.antialiasing = false;
+	stateName.alignment = "left";
+	customSubstate.add(stateName);
 	//if (Control.mobileC) listAct.insert(1,"toCE");
 	//if (PlayState.SONG.format != "psych_v1_convert"&&CurChar!="Kris") listAct.insert(1,"toMenu");
 	for (act in PGlistAction) {
@@ -311,6 +324,7 @@ function onCustomSubstateDestroy(customSubstate,name) {
 	freeAction = [];
 	pauseBG.x = -700;
 	curAction = 0;
+	stateName.destroy();
 					FlxG.cameras.remove(BGS);
 					FlxG.cameras.remove(pauseBG);
 }

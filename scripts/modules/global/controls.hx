@@ -142,6 +142,7 @@ function onCreatePost() {
     //    m.set("SuperControls",SuperControls);
     //}
 	setGlobalVar("SuperControls");
+	setGlobalVar("FlxKey",controls);
 	FlxG.timeScale = 1;
 }
 	setGlobalVar("SuperControls");

@@ -67,8 +67,8 @@ function StartHXObj(module,?dir) {
             //    for (h in HXmodules)
             //        h.set(_var,DeltaRuneCode.interp.resolve(_var));
             //});
-            //for (m in gVars.keys())
-            //    DeltaRuneCode.set(m,gVars.get(m));
+            for (m in StateHelper.getLV("gVars").keys())
+                DeltaRuneCode.set(m,StateHelper.getLV("gVars").get(m));
             
             var obj = {};
             try {
@@ -99,7 +99,7 @@ function StartHXObj(module,?dir) {
                 Reflect.setField(obj,f,Reflect.field(DeltaRuneCode.interp.parentInstance,f));
             }
             //for (f in DeltaRuneCode.interp.locals.keys()){
-            //    Reflect.setField(obj,f,DeltaRuneCode.interp.resolve(f));
+            //    Reflect.setField(obj,f,DeltaRuneCode.get(f));
             //}
             for (f in DeltaRuneCode.interp.variables.keys()){
                 Reflect.setField(obj,f,DeltaRuneCode.get(f));
