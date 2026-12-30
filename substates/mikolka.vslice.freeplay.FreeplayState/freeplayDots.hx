@@ -2,14 +2,16 @@
 import mikolka.vslice.freeplay.FreeplayState;
 import flixel.math.FlxBasePoint as FlxPoint;
 import psychlua.ModchartSprite;
+import mikolka.funkin.custom.mobile.MobileScaleMode;
 //import mikolka.compatibility.ModsHelper;
 //import openfl.filters.ShaderFilter;
 //import shaders.BlueFade;
+var constGFX = MobileScaleMode.gameCutoutSize.x *2 / 7;
 var created:Bool = false;
 var dots:Array = [];
-final DEFAULT_DOTS_GROUP_POS:Array<Int> = [260, 175];
+final DEFAULT_DOTS_GROUP_POS:Array<Int> = [320+constGFX, 175];
 final groupOffset:Float = 14.7*2;
-final maxDotsPerRow:Int = 8;
+final maxDotsPerRow:Int = 10;
 var lastcursong ;
 var lastcurdiff ;
 var timerCon;var black ;
