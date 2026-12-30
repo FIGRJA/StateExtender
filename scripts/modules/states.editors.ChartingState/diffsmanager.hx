@@ -165,7 +165,7 @@ function createNewDiff() {
 
         var btnY = 360;
         var canW = false;
-        var diffInputText = new PsychUIInputText(FlxG.width/2-100-30, btnY, 200, " ", 8);
+        var diffInputText = new PsychUIInputText(FlxG.width/2-100-30, btnY, 200, "", 8);
         diffInputText.onChange = (l,s)->{canW = true;};
         diffInputText.cameras = state.cameras;
         state.add(diffInputText);
@@ -179,6 +179,7 @@ function createNewDiff() {
             var songLowercase:String = Paths.formatToSongPath(song.split(".")[0]);
             Song.chartPath = arr.concat([song,song+Paths.formatToSongPath(diffInputText.text)+".json"]).join("/");
 
+        diffCHbtn.text.text = "cur: "+Difficulty.getString();
             state.close();
             //action();
         });

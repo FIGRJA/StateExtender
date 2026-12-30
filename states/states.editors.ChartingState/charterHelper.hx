@@ -171,14 +171,17 @@ function getArrKeysMap(map) {
     return arr;
 }
 function chuselofy(?name) {
-    if (name==null||!lofyList.exists(name)||FlxG.random.bool(lofyrandom.value)){
+    trace(name);
+    if (name==null?(!lofyList.exists(name)):(FlxG.random.bool(lofyrandom.value))){
         var keys = getArrKeysMap(lofyList);
-        curlofy = keys[FlxG.random.int(0,keys.length-1)];
+        //curlofy = keys[FlxG.random.int(0,keys.length-1)];
+        chuselofy(keys[FlxG.random.int(0,keys.length-1)]);
+        return;
     }
-    if (curlofy == name&&lofyM.length>1) return;
-    curlofy ??= name;
-    trace(curlofy);
+    if (curlofy == name&&lofyM.length>1||name==null) return;
+    curlofy = name;
     var data = lofyList.get(curlofy);
+    trace(data);
     var sound = CacheSystem.loadSound(getSong(curlofy),false,"nice Try");
     if (sound==null){
         chuselofy();

@@ -303,7 +303,7 @@ function onCustomSubstateUpdate(customSubstate,name, e) {
 		updateText(true);
 		//playSnd("bump");
 	}
-    if (Control.CHAR_SELECT ){
+    if (FlxG.keys.justPressed.TAB){
 		StateHelper.closeCustomSubstate('GlobalPause');
 		MusicBeatState.resetState();
 		inst?.pause();

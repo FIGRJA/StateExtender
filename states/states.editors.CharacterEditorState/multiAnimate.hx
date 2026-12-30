@@ -1,4 +1,5 @@
 //package states.states.editors.CharacterEditorState;
+//return;
 import backend.ui.PsychUIButton;
 import backend.ui.PsychUIInputText;
 import animate.FlxAnimate;
@@ -28,16 +29,19 @@ function onCreatePost() {
         var lastAnim = state.character.getAnimationName();
         state.character.imageFile = imageInputText.text;
         try{
-            state.reloadCharacterImage();
+			super.character.imageFile = super.imageInputText.text;
+			super._char = super.imageInputText.text;
+            //state.reloadCharacterImage();
+            //state.addCharacter(true);
             reloadCharacterImageMultiAAtlas();
         }catch(e:Dynamic){
             trace(e);
-            reloadCharacterImageMultiAAtlas();
+            //reloadCharacterImageMultiAAtlas();
         }
-        if (!state.character.isAnimationNull())
-        {
-            state.character.playAnim(lastAnim, true);
-        }
+        //if (!state.character.isAnimationNull())
+        //{
+        //    state.character.playAnim(lastAnim, true);
+        //}
     });
 
     for (b in tab_group){
@@ -132,6 +136,16 @@ function addAtlas(atlas,frames) {
     
 }
 function multiAnimate(keys) {
+    try{
+        var CFrames = new FlxAnimateFrames();
+        for (key in keys){
+            trace(key);
+            var extraFrames = Paths.loadAnimateAtlas(key);
+            trace(extraFrames);
+            CFrames.combineAtlas(CFrames,extraFrames);
+        }
+        return CFrames;
+    }catch(e:Dynamic){trace(e);}
     var lastF = 0;
     trace(keys[0]);
     var parentFrames = Paths.loadAnimateAtlas(keys[0]);
@@ -150,16 +164,17 @@ function multiAnimate(keys) {
             //lastF = 0089;
             trace("a "+keys[i]);
             var extraFrames = Paths.loadAnimateAtlas(keys[i]);
-            for (i in extraFrames.frames){
-                trace(i);
-                i.name = formatIntToString(Std.int(i.name)+Std.int(lastF),4);
-                trace(i);
-            }
-            trace(extraFrames);
-            if (extraFrames != null)
-                addAtlas(parentFrames,extraFrames);
-                //parentFrames.addAtlas(extraFrames,true);
-            trace(parentFrames);
+            //for (i in extraFrames.frames){
+            //    trace(i);
+            //    i.name = formatIntToString(Std.int(i.name)+Std.int(lastF),4);
+            //    trace(i);
+            //}
+            combineAtlas(parentFrames,extraFrames);
+            //trace(extraFrames);
+            //if (extraFrames != null)
+            //    addAtlas(parentFrames,extraFrames);
+            //    //parentFrames.addAtlas(extraFrames,true);
+            //trace(parentFrames);
 			}
 		}
             trace(parentFrames?.parents);
@@ -168,91 +183,60 @@ function multiAnimate(keys) {
     //    FlxAnimateFrames.fromSpriteMap(cast myData, img);
     //}
 }
+function loadAnimateAtlas(folderOrImg:Dynamic, spriteJson:Dynamic = null, animationJson:Dynamic = null,settings:FlxAnimateSettings = null):Null<FlxAnimateFrames>
+	{
+		var imageKey:String = null;
+		var animData:AnimationJson = null;
 
-function sAnimAtlas(anim,folderOrImg) {
-trace("try");
-	var dir = Paths.getPath("images/" + folderOrImg);
-    if (NativeFileSystem.exists(Path.join([dir, "spritemap1.json"])))
-        pathOrStr = NativeFileSystem.getContent(Path.join([dir, "spritemap1.json"]));
-    else
-    {
-        trace(Path.join([dir, "spritemap1.json"]) + " is missing!!");
-        return;
-    }
-    if (NativeFileSystem.exists(Path.join([dir, "Animation.json"])))
-        animationJson = NativeFileSystem.getContent(Path.join([dir, "Animation.json"]));
-    else
-    {
-        trace(Path.join([dir, "Animation.json"]) + " is missing!!");
-        return;
-    }
-    var img = image(Path.join([folderOrImg, "spritemap1"]));
-    var animJson:AnimAtlas = null;
+		if (folderOrImg is String)
+		{
+			var dir = getPath("images/" + folderOrImg);
+			// We actually DO support system in Animate!
+			if (spriteJson == null)
+			{
+				if (NativeFileSystem.exists(Path.join([dir, "spritemap1.json"])))
+					spriteJson = NativeFileSystem.getContent(Path.join([dir, "spritemap1.json"])).replace("﻿"," ");
+				else
+				{
+					trace(Path.join([dir, "spritemap1.json"]) + " is missing!!");
+					return null;
+				}
+			}
+			if (animationJson == null)
+			{
+				if(FunkinSprite.ANIMATION_OBJECTS.exists(folderOrImg)){
+					trace("Cache hit!");
+					animData = FunkinSprite.ANIMATION_OBJECTS.get(folderOrImg);
+				}
+				else if (NativeFileSystem.exists(Path.join([dir, "Animation.json"]))){
+					animationJson = NativeFileSystem.getContent(Path.join([dir, "Animation.json"]));
+					animData = Json.parse(animationJson);
+				}
+				else
+				{
+					trace(Path.join([dir, "Animation.json"]) + " is missing!!");
+					return null;
+				}
+			}
+			else{
+				animData = Json.parse(animationJson);
+			}
+			imageKey = Path.join([folderOrImg, "spritemap1"]);
+			folderOrImg = image(imageKey);
+		}
+		
+		// Apparently those files can have garbage data because ????
+		//* https://www.fileformat.info/info/unicode/char/feff/index.htm
+		var frames = FlxAnimateFrames.fromAnimate(animData,
+			[{json:spriteJson,source:folderOrImg}]
+			,null,imageKey,false,settings);
+		var Img:FlxGraphic = cast folderOrImg;
+		// Stop flixel-animate from destroying graphics
+		// because we do that
+		frames.parent.destroyOnNoUse = false;
+		return frames;
+	}
 
-trace("found");
-//
-    //if(myJson is String)
-    //{
-    //    #if sys
-        var trimmed:String = pathOrStr.trim();
-        trimmed = trimmed.substr(trimmed.length - 5).toLowerCase();
-        if(trimmed == '.json') myJson = NativeFileSystem.getContent(myJson); //is a path
-    //    #end
-//
-    //    //animJson = cast haxe.Json.parse(_removeBOM(myJson));
-        animJson = TJSON.parse(_removeBOM(myJson));
-    //}
-    //else animJson = myJson;
-
-    //var isXml:Null<Bool> = null;
-    var myData:Dynamic = pathOrStr;
-
-    var trimmed:String = pathOrStr.trim();
-    trimmed = trimmed.substr(trimmed.length - 5).toLowerCase();
-
-    #if sys
-    if(trimmed == '.json') //Path is json
-    {
-        myData = NativeFileSystem.getContent(pathOrStr);
-        //isXml = false;
-    }
-
-trace("get");
-    //else if (trimmed.substr(1) == '.xml') //Path is xml
-    //{
-    //    myData = NativeFileSystem.getContent(pathOrStr);
-    //    isXml = true;
-    //}
-    #end
-    
-    myData = _removeBOM(myData);
-
-    // Automatic if everything else fails
-    //switch(isXml)
-    //{
-    //    case true:
-    //        myData = Xml.parse(myData);
-    //    case false:
-            myData = TJSON.parse(myData);
-    //    case null:
-    //        try
-    //        {
-    //            myData = TJSON.parse(myData);
-    //            isXml = false;
-    //            //trace('JSON parsed successfully!');
-    //        }
-    //        catch(e)
-    //        {
-    //            myData = Xml.parse(myData);
-    //            isXml = true;
-    //            //trace('XML parsed successfully!');
-    //        }
-    //}
-    //anim._loadAtlas(animJson);
-    //if(!isXml) return FlxAnimateFrames.fromSpriteMap(myData, img);
-	return FlxAnimateFrames.fromSparrowDirect(img,myData);
-
-}
 function _removeBOM(str:String) //Removes BOM byte order indicator
 	{
 		if (str.charCodeAt(0) == 0xFEFF) str = str.substr(1); //myData = myData.substr(2);

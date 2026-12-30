@@ -7,6 +7,7 @@ import backend.Mods;
 import psychlua.HScript;
 import crowplexus.iris.Iris;
 import haxe.io.Path;
+import haxe.Log;
 
 function onSelfCreate() {
     createObjects();
@@ -62,6 +63,7 @@ function StartHXObj(module,?dir) {
             DeltaRuneCode.set("CacheSystem",CacheSystem);//with fake
             DeltaRuneCode.set("NativeFileSystem",NativeFileSystem);//with fake
             DeltaRuneCode.set("StateHelper",StateHelper);
+            //DeltaRuneCode.set("trace",Reflect.makeVarArgs((a)->{Log.trace("["+DeltaRuneCode.config.name+":"+DeltaRuneCode.expr.line+"]/: "+a.join(""));}));
             //DeltaRuneCode.set("setGlobalVar",(_var)->{
             //    gVars.set(_var,DeltaRuneCode.interp.resolve(_var));
             //    for (h in HXmodules)
@@ -77,6 +79,12 @@ function StartHXObj(module,?dir) {
                     //if (Type.typeOf(V)==)
                     DeltaRuneCode.interp.parentInstance = Type.createEmptyInstance(Type.resolveClass(V));  
                     DeltaRuneCode.set("super",DeltaRuneCode.interp.parentInstance);
+                    for (f in Type.getInstanceFields(Type.getClass(DeltaRuneCode.interp.parentInstance))){
+                        //trace(f);
+                        //if (!obj.exists(f))
+                        Reflect.setField(obj,f,Reflect.field(DeltaRuneCode.interp.parentInstance,f));
+                    }
+                    trace(obj);
                     Reflect.setField(obj,"super",DeltaRuneCode.interp.parentInstance);
                     DeltaRuneCode.set("super",Reflect.makeVarArgs(function (?args){ 
                         DeltaRuneCode.interp.parentInstance = Type.createInstance(Type.getClass(DeltaRuneCode.interp.parentInstance),args ?? []);  
@@ -95,15 +103,24 @@ function StartHXObj(module,?dir) {
 				//throw e;
 			}
             StateHelper.getLV("HXmodules").push(DeltaRuneCode);
-            for (f in Reflect.fields(Type.getClass(DeltaRuneCode.interp.parentInstance))){
-                Reflect.setField(obj,f,Reflect.field(DeltaRuneCode.interp.parentInstance,f));
-            }
-            //for (f in DeltaRuneCode.interp.locals.keys()){
-            //    Reflect.setField(obj,f,DeltaRuneCode.get(f));
+            Reflect.setField(obj,"toString",()->{return "customObject:"+DeltaRuneCode.config.name;});
+            //for (f in Reflect.fields(Type.getClass(DeltaRuneCode.interp.parentInstance))){
+            //    Reflect.setField(obj,f,Reflect.field(DeltaRuneCode.interp.parentInstance,f));
+            //    trace(f);
             //}
+           // trace("--");
             for (f in DeltaRuneCode.interp.variables.keys()){
-                Reflect.setField(obj,f,DeltaRuneCode.get(f));
+                //if (Reflect.isFunction(DeltaRuneCode.get(f)))
+                    Reflect.setField(obj,f,DeltaRuneCode.get(f));
+                trace(f);
             }
+            trace("--");
+            trace(Reflect.fields(DeltaRuneCode.expr.line));
+            for (f in DeltaRuneCode.interp.locals.keys()){
+                Reflect.setField(obj,f,DeltaRuneCode.get(f));
+                trace(f);
+            }
+            trace("-|-");
             //obj.set("this",DeltaRuneCode);
             
             return obj;
@@ -122,10 +139,12 @@ function StartHXObj(module,?dir) {
 	}
 }
 function newObject(obj,?args) {
-    if (Objs.exists(obj)){
-        var _obj = StartHXObj(obj,Objs.get(obj));
-        _obj.this.call("new",args ?? []);
-        return _obj;
-    }
+    try{
+        if (Objs.exists(obj)){
+            var _obj = StartHXObj(obj,Objs.get(obj));
+            _obj.this.call("new",args ?? []);
+            return _obj;
+        }
+    }catch(e:Dynamic){trace(e);}
 }
 onSelfCreate();
