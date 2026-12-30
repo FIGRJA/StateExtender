@@ -6,17 +6,10 @@ import mikolka.funkin.custom.mobile.MobileScaleMode;
 //import mikolka.compatibility.ModsHelper;
 //import openfl.filters.ShaderFilter;
 //import shaders.BlueFade;
-<<<<<<< HEAD
 var constGFX = MobileScaleMode.gameCutoutSize.x *2 / 7;
 var created:Bool = false;
 var dots:Array = [];
-final DEFAULT_DOTS_GROUP_POS:Array<Int> = [320+constGFX, 175];
-=======
-var constGFX = MobileScaleMode.gameCutoutSize.x / 3;
-var created:Bool = false;
-var dots:Array = [];
 final DEFAULT_DOTS_GROUP_POS:Array<Int> = [200+constGFX, 175];
->>>>>>> b8805fa (fix freeplayDots pos)
 final groupOffset:Float = 14.7*2;
 final maxDotsPerRow:Int = 10;
 var lastcursong ;
