@@ -65,7 +65,7 @@ function onUpdate(e) {
 			mPos.y = FlxG.mouse.y;
 		}
 		else if (FlxG.mouse.justReleased){
-			if (( FlxG.mouse.x - mPos.x) > (FlxG.width - 100) && (FlxG.mouse.y - mPos.y) > (FlxG.height - 100))
+			if (( FlxG.mouse.x - mPos.x) > (FlxG.width - 200) && (FlxG.mouse.y - mPos.y) > (FlxG.height - 200))
 				StateHelper.openCustomSubstate('GlobalPause', true);
 		}
 	}

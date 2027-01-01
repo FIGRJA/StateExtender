@@ -1,27 +1,18 @@
 package scripts;
 import psychlua.LuaUtils;
 import Type;
-import Main;
 import Reflect;
 import flixel.FlxG;
 import psychlua.HScript;
 import crowplexus.iris.Iris;
 import haxe.io.Path;
-import openfl.Lib;
 
 import backend.Mods;
 import backend.MusicBeatState;
 import backend.MusicBeatSubstate;
-//import states.editors.MasterEditorMenu;
 import states.LoadingState;
-//import backend.ui.PsychUIBox;
-//import backend.ui.PsychUIButton;
-//import backend.ui.PsychUICheckBox;
-//import backend.ui.PsychUINumericStepper;
 import Sys;
 
-//import mikolka.funkin.custom.NativeFileSystem as NativeFileSystem;
-//import backend.CacheSystem;
 function coreLog(als) {
 	Sys.println("[modedCore]: "+als.join(""));
 }
@@ -37,18 +28,15 @@ if (_NativeFileSystem==null){
     //import cutscenes.DialogueBoxPsych;
      function addCwd(directory:String):String
 	{
-		//#if (desktop || web)
         if (["windows_x86","windows","linux","mac","browser"].contains(LuaUtils.getBuildTarget()))
 		    return directory;
         else{
-		//#else
             var cwd = Sys.getCwd();//idk how port this
             var test_cwd = Path.removeTrailingSlashes(cwd);
             if (directory.indexOf(test_cwd)==0)
                 return directory;
             return Path.addTrailingSlash(cwd) + directory;
         }
-		//#end
 	}
     function getPathLike(path:String):Null<String> {
 		var path = addCwd(path);// fix ios
@@ -125,27 +113,19 @@ if (_NativeFileSystem==null){
         },
         "getContent":(path)->{
             var isModded = path.indexOf("mods")==0;
-            // #if OPENFL_LOOKUP
             if (!isModded)
             {
-                //var openfl_content = (openFlAssets.contains(path)) ? Assets.getText(path) : null;
                 var openfl_content = Assets.getText(path);
                 if (openfl_content != null)
                     return openfl_content;
             }
-            // #end
-
-            // #if NATIVE_LOOKUP
-            // #if OPENFL_LOOKUP
             if (!isModded)
                 return null;
-            // #end
             var sys_path = getPathLike(path);
             var sys_res = sys_path != null ? File.getContent(sys_path) : null;
             if (sys_res != null)
                 return sys_res;
             trace("Fake_NativeFileSystem: Text file doesn't exist!! ", path);
-            // #end
             return null;
             
         }
@@ -183,8 +163,6 @@ function onCreatePost() {
     for (i in Iris.instances){
         if (i.config.name.indexOf(Path.normalize(this.config.name).split("/").pop().split("_")[0])>=0&&i!=this)
             news = false;
-        //debugPrint(i.config.name+" "+this.config.name);
-        //debugPrint((i!=this)+" "+(news));
     }
 	if (news) {
         startInjectSignals();
@@ -193,51 +171,26 @@ function onCreatePost() {
         trace("no duplicates");
     }
 }
-
-function startInjectSignals() {
-    this.set("trace",Reflect.makeVarArgs(coreLog));
-    FlxG.signals.preUpdate.add(signalOnUpdate);
-    FlxG.signals.postUpdate.add(signalOnUpdatePost);
-    FlxG.signals.preDraw.add(signalOnDraw);
-    FlxG.signals.postDraw.add(signalOnDrawPost);
-    FlxG.signals.preStateCreate.add(signalOnCreate);
-    FlxG.signals.postStateSwitch.add(signalOnSwitchPost);
-    FlxG.signals.preStateSwitch.add(signalOnSwitch);
-    FlxG.signals.focusGained.add(signalOnFocus);
-    FlxG.signals.focusLost.add(signalOnFocusLost);
-    FlxG.signals.gameResized.add(signalOnGameResized);
-    Iris.instances.set(this.config.name+"_cloned",this);
-    //trace("hi "+this.config.packageName);
-    //FlxG.signals.preStateSwitch.add(function() {
-    //trace("Попытка переключения. Текущее: " + FlxG.state + " Запрошено: " + FlxG.game._requestedState);
-    //});
-    signalOnCreate(FlxG.state);// for first 
-    signalOnSwitchPost();
-}
 var customState = "test";
 var customArgs = [];
 function createModules(?dirs,?ss) {
 
-    //trace("hi "+this.config.name);
     var state = Type.getClassName(Type.getClass((ss==null)?FlxG.state:ss));
     state = state=="backend.MusicBeatState"?customState:state;
     var mods = Mods.globalMods.copy();
     if (mods.contains(Mods.currentModDirectory))
         mods.remove(Mods.currentModDirectory);
     mods = mods.concat([Mods.currentModDirectory]);
-    //trace(mods);
 	for (i in mods) {
         if (dirs==null){
             var paths = "mods/" + i + ((ss==null)?"/states/":"/substates/")+state+"/";
-            //trace(NativeFileSystem.readDirectory(paths));
             for (n in NativeFileSystem.readDirectory(paths)){
                 trace("hi S "+n);
                 if (n.indexOf(".hx")>0)
                     StartHXModule(n.split(".hx")[0],paths);
             }
         }else{
-            for (m in dirs)
-            {
+            for (m in dirs){
                 var path = "mods/" + i + "/" + m +"/modules/";
                 for (n in NativeFileSystem.readDirectory(path+state+"/")){
                     trace("hi "+n);
@@ -257,20 +210,15 @@ function createModules(?dirs,?ss) {
 function hxcall(hx,fun,?arrs) {
     if (hx.exists(fun))
         try{
-            hx.call(fun,arrs);
-            
+            hx.call(fun,arrs); 
         }catch (e:Dynamic){
             trace(e);
-            //e = Std.string(e).split(":").join(":\n\t\t");
         }
-    
 }
 function callHX(fun,?arrs){
     try{
-        arrs ??= [];
-        //var r;
         for (hx in HXmodules)//addOutText("err "+e,true,true);
-            hxcall(hx,fun,arrs);
+            hxcall(hx,fun,arrs ?? []);
     }catch (e:Dynamic){
         trace(e);
     }
@@ -305,6 +253,14 @@ function StartHXModule(module,?dir) {
                 gVars.set(_var,_r ?? DeltaRuneCode.interp.resolve(_var));
                 for (h in HXmodules)
                     h.set(_var,_r ?? DeltaRuneCode.interp.resolve(_var));
+            });
+            DeltaRuneCode.set("setMODSetting",function(tag,value,?modName){
+                var settings = getMODSettings(modName ?? DeltaRuneCode.config.name.split("/")[1]);// like mod/[name]/etc...
+                settings.set(tag,value);
+            });
+            DeltaRuneCode.set("getMODSetting",function(tag,?modName){
+                var settings = getMODSettings(modName ?? DeltaRuneCode.config.name.split("/")[1]);// like mod/[name]/etc...
+                return settings.get(tag);
             });
             for (m in gVars.keys())
                 DeltaRuneCode.set(m,gVars.get(m));
@@ -414,10 +370,67 @@ function closeCustomSubstate(name) {
     SS.subState?.destroy();
     SS.state.closeSubState();
 }
+
+function getMODSettings(modName) {
+    if (!FlxG.save.data.modSettings.exists(modName))
+        FlxG.save.data.modSettings.set(modName,[''=>'']);
+    return FlxG.save.data.modSettings.get(modName);
+}
+
 objThis = {};
 for (f in this.interp.variables.keys()){
     Reflect.setField(objThis,f,this.get(f));
 }
+
+// ---------- not in obj > StateHelper )) ----------
+
+function startInjectSignals() {
+    this.set("trace",Reflect.makeVarArgs(coreLog));
+    FlxG.signals.preUpdate.add(signalOnUpdate);
+    FlxG.signals.postUpdate.add(signalOnUpdatePost);
+    FlxG.signals.preDraw.add(signalOnDraw);
+    FlxG.signals.postDraw.add(signalOnDrawPost);
+    FlxG.signals.preStateCreate.add(signalOnCreate);
+    FlxG.signals.postStateSwitch.add(signalOnSwitchPost);
+    FlxG.signals.preStateSwitch.add(signalOnSwitch);
+    FlxG.signals.focusGained.add(signalOnFocus);
+    FlxG.signals.focusLost.add(signalOnFocusLost);
+    FlxG.signals.gameResized.add(signalOnGameResized);
+    Iris.instances.set(this.config.name+"_cloned",this);
+    //trace("hi "+this.config.packageName);
+    //FlxG.signals.preStateSwitch.add(function() {
+    //trace("Попытка переключения. Текущее: " + FlxG.state + " Запрошено: " + FlxG.game._requestedState);
+    //});
+    signalOnCreate(FlxG.state);// for first 
+    signalOnSwitchPost();
+}
+
+function signalOnSSCreate(SS) {
+    createModules(null,SS);
+    callHX("onSubstateCreate",[SS]);
+    SS.subStateOpened.add(signalOnSSCreate);
+    SS.subStateClosed.add(signalOnSSDestroy);
+    trace("preSS "+Type.getClassName(Type.getClass(SS)));
+}
+function signalOnSSDestroy(SS) {
+    callHX("onSubstateDestroy",[SS]);
+    var i = 0;
+        while (i< HXmodules.length){
+            var m = HXmodules[i];
+            try{
+            if (m?.interp?.parentInstance==SS){
+                i -=1;
+                m?.destroy();
+                HXmodules.remove(m);
+            }
+            }catch (e:Dynamic) {
+                    trace(e);
+                }
+            i += 1;
+        }
+    trace("postsSS "+Type.getClassName(Type.getClass(SS)));
+}
+
 
 var switchTimer = 5;
 function signalOnCreate(_state) {
@@ -449,31 +462,6 @@ function signalOnSwitchPost() {
     callHX("onCreatePost");
     trace("postswitched");
     switchTimer = 5;
-}
-function signalOnSSCreate(SS) {
-    createModules(null,SS);
-    callHX("onSubstateCreate",[SS]);
-    SS.subStateOpened.add(signalOnSSCreate);
-    SS.subStateClosed.add(signalOnSSDestroy);
-    trace("preSS "+Type.getClassName(Type.getClass(SS)));
-}
-function signalOnSSDestroy(SS) {
-    callHX("onSubstateDestroy",[SS]);
-    var i = 0;
-        while (i< HXmodules.length){
-            var m = HXmodules[i];
-            try{
-            if (m?.interp?.parentInstance==SS){
-                i -=1;
-                m?.destroy();
-                HXmodules.remove(m);
-            }
-            }catch (e:Dynamic) {
-                    trace(e);
-                }
-            i += 1;
-        }
-    trace("postsSS "+Type.getClassName(Type.getClass(SS)));
 }
 function signalOnUpdate() {
     var e = FlxG.elapsed;
